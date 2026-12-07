@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toyota Camry 2021 – 3D სიმულატორი</title>
+<style>
+:root{color-scheme:dark;--bg:#0f131a;--panel:rgba(12,16,24,.78);--tx:#f0f4f8;--ac:#38bdf8;--mu:#94a3b8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,sans-serif}
+.p{position:fixed;background:var(--panel);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:12px;z-index:10}
+#hud{top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;padding:8px 12px;font-size:11px;line-height:1.6;max-width:62vw}
+#hud b{color:var(--ac)}#hud .t{font-size:13px;font-weight:700;margin-bottom:3px}
+#paint{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;padding:7px 11px;font-size:12px;display:flex;gap:8px;align-items:center}
+#dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#080a0e}
+#dash{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);right:8px;padding:10px 14px;display:flex;gap:12px;align-items:center;border-color:rgba(56,189,248,.3)}
+#spd{font-size:34px;font-weight:800;line-height:1;color:var(--ac);font-variant-numeric:tabular-nums}
+.u{font-size:10px;color:var(--mu)}
+#gear{width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.tel{min-width:90px;font-size:11px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px}
+.bar{height:7px;background:#1e293b;border-radius:4px;overflow:hidden}#rpm{height:100%;width:15%;background:linear-gradient(90deg,#38bdf8,#f59e0b,#ef4444)}
+.ind{color:#334155;font-size:16px}.ind.g{color:#22c55e;text-shadow:0 0 8px #22c55e}.ind.b{color:#38bdf8;text-shadow:0 0 8px #38bdf8}
+#snd{bottom:calc(env(safe-area-inset-bottom,0px) + 150px);left:8px;padding:6px 10px;font-size:11px;transition:opacity .5s}
+.tb{position:fixed;z-index:11;width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(12,16,24,.6);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+.tb:active,.tb.on{background:rgba(56,189,248,.4)}
+#tl{left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}#tr{left:80px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
+#tg{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}#tb{right:80px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+#th{left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:50px;height:50px;font-size:12px}
+#tc{left:70px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:50px;height:50px;font-size:12px}
+#tn{left:130px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:50px;height:50px;font-size:12px}
+#th2{right:150px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);width:50px;height:50px;font-size:11px}
+</style>
+</head>
+<body>
+<div id="hud" class="p"><div class="t">TOYOTA CAMRY XSE 2021</div>
+<b>W/S</b> გაზი/მუხრუჭი · <b>A/D</b> მოხვევა · <b>Space</b> დრიფტი<br>
+<b>C</b> კამერა · <b>L</b> ფარები · <b>N</b> დღე/ღამე<br>
+<b>Q/E</b> ციმციმი · <b>H</b> საყვირი · <b>P</b> ფერი</div>
+<div id="paint" class="p"><div id="dot"></div><span id="pn">Midnight Black</span></div>
+<div id="snd" class="p">🔊 ხმისთვის შეეხეთ ეკრანს</div>
+<div id="dash" class="p">
+<div style="display:flex;gap:8px"><span id="iL" class="ind">◀</span><span id="iF" class="ind">💡</span><span id="iR" class="ind">▶</span></div>
+<div id="gear">P</div>
+<div style="text-align:center;min-width:64px"><div id="spd">0</div><div class="u">კმ/სთ</div></div>
+<div class="tel"><div style="display:flex;justify-content:space-between"><span>RPM</span><span id="rt">800</span></div><div class="bar"><div id="rpm"></div></div><div style="display:flex;justify-content:space-between"><span>ODO</span><span id="odo">0.0 კმ</span></div></div>
+</div>
+<div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div>
+<div class="tb" id="tg">⛽</div><div class="tb" id="tb">🛑</div><div class="tb" id="th2">დრიფტი</div>
+<div class="tb" id="th">საყვირი</div><div class="tb" id="tc">კამერა</div><div class="tb" id="tn">ღამე</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------- AUDIO ----------
+let ac=null,o1,o2,ef,eg,sg;
+function initAudio(){
+  if(ac)return;
+  try{
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  document.getElementById('snd').style.opacity=0;
+  o1=ac.createOscillator();o2=ac.createOscillator();ef=ac.createBiquadFilter();eg=ac.createGain();
+  o1.type='sawtooth';o2.type='triangle';o1.frequency.value=38;o2.frequency.value=76;
+  ef.type='lowpass';ef.frequency.value=140;eg.gain.value=.06;
+  o1.connect(ef);o2.connect(ef);ef.connect(eg);eg.connect(ac.destination);o1.start();o2.start();
+  const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const w=ac.createBufferSource();w.buffer=b;w.loop=true;
+  const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1450;f.Q.value=12;
+  sg=ac.createGain();sg.gain.value=0;w.connect(f);f.connect(sg);sg.connect(ac.destination);w.start();
+  }catch(e){ac=null}
+}
+function horn(){
+  initAudio();if(!ac)return;
+  const t=ac.currentTime,a=ac.createOscillator(),b=ac.createOscillator(),g=ac.createGain();
+  a.type=b.type='sawtooth';a.frequency.value=410;b.frequency.value=515;
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);
+  a.connect(g);b.connect(g);g.connect(ac.destination);a.start(t);b.start(t);a.stop(t+.45);b.stop(t+.45);
+}
+// ---------- SCENE ----------
+const scene=new THREE.Scene();
+const DAY=new THREE.Color(0x87b8de),NIGHT=new THREE.Color(0x070b14);
+scene.background=DAY.clone();scene.fog=new THREE.Fog(0x87b8de,55,220);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;document.body.appendChild(R.domElement);
+const amb=new THREE.AmbientLight(0xffffff,.78);scene.add(amb);
+const sun=new THREE.DirectionalLight(0xfff5e4,1.5);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.near=5;sun.shadow.camera.far=180;
+const sd=45;Object.assign(sun.shadow.camera,{left:-sd,right:sd,top:sd,bottom:-sd});
+scene.add(sun,sun.target);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c},o));
+function box(p,s,pos,m){const x=new THREE.Mesh(new THREE.BoxGeometry(...s),m);x.position.set(...pos);x.castShadow=x.receiveShadow=true;p.add(x);return x}
+
+// ბალახი (მანქანას მიჰყვება)
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),M(0x2a4828,{roughness:.95}));
+grass.rotation.x=-Math.PI/2;grass.receiveShadow=true;scene.add(grass);
+
+// გზა და გარემო (ნახტომებით მიჰყვება)
+const env=new THREE.Group();scene.add(env);
+const L=800,RW=13;
+const road=new THREE.Mesh(new THREE.PlaneGeometry(RW,L*2),M(0x1e2126,{roughness:.85}));
+road.rotation.x=-Math.PI/2;road.position.y=.01;road.receiveShadow=true;env.add(road);
+const lineM=M(0xf1f5f9),yelM=M(0xf59e0b);
+function strip(w,x,m){const s=new THREE.Mesh(new THREE.PlaneGeometry(w,L*2),m);s.rotation.x=-Math.PI/2;s.position.set(x,.02,0);env.add(s)}
+strip(.18,-5.8,lineM);strip(.18,5.8,lineM);strip(.12,-.15,yelM);strip(.12,.15,yelM);
+const dg=new THREE.PlaneGeometry(.15,3.2);
+for(let z=-L;z<L;z+=8)for(const x of[-2.9,2.9]){const d=new THREE.Mesh(dg,lineM);d.rotation.x=-Math.PI/2;d.position.set(x,.02,z);env.add(d)}
+const tm=M(0x4a321f),l1=M(0x224b1f),l2=M(0x2e612a),mm=M(0x475569),sm=M(0xf8fafc);
+function tree(x,z,s){
+  const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);
+  const a=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.4,8),tm);a.position.y=1.2;
+  const b=new THREE.Mesh(new THREE.ConeGeometry(2.1,3.2,8),l1);b.position.y=3.2;b.castShadow=true;
+  const c=new THREE.Mesh(new THREE.ConeGeometry(1.6,2.6,8),l2);c.position.y=4.7;
+  t.add(a,b,c);env.add(t);
+}
+for(let z=-L;z<=L;z+=16){
+  tree(-(10+Math.abs(Math.sin(z*12.989))*16),z,.85+Math.abs(Math.sin(z))*.55);
+  tree(10+Math.abs(Math.cos(z*78.233))*16,z+6,.85+Math.abs(Math.cos(z))*.55);
+  if(z%80===0)for(const s of[-1,1]){
+    const h=35+Math.abs(Math.sin(z+s))*30,r=28+Math.abs(Math.cos(z))*15,g=new THREE.Group();
+    g.position.set(s*(95+Math.abs(Math.sin(z*3))*40),0,z);
+    const p=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mm);p.position.y=h/2;
+    const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.38,h*.38,7),sm);sn.position.y=h*.81;
+    g.add(p,sn);env.add(g);
+  }
+}
+const poleM=M(0x3b4048,{metalness:.7,roughness:.3}),bulbM=M(0xffe6b3,{emissive:0xffaa33,emissiveIntensity:0});
+const lamps=[];
+for(let z=-L;z<=L;z+=50){
+  const side=(Math.abs(z)/50)%2===0?-7.4:7.4,dir=side<0?1:-1,g=new THREE.Group();g.position.set(side,0,z);
+  box(g,[.16,6.4,.16],[0,3.2,0],poleM);box(g,[1.8,.12,.12],[dir*.8,6.35,0],poleM);box(g,[.45,.1,.22],[dir*1.4,6.28,0],bulbM);
+  env.add(g);lamps.push(g);
+}
+// ღამით მხოლოდ მანქანასთან ახლო ლამპიონები ანათებს (2 წერტილოვანი სინათლე გადაადგილდება)
+const nearLights=[0,1].map(()=>{const p=new THREE.PointLight(0xffb74d,0,40,1.5);scene.add(p);return p});
+
+// ---------- CAMRY ----------
+const car=new THREE.Group();scene.add(car);
+const colors=[["Midnight Black",0x080a0e,"#080a0e"],["Wind Chill Pearl",0xeef2f6,"#eef2f6"],["Supersonic Red",0xb91c1c,"#b91c1c"],["Reservoir Blue",0x1d4ed8,"#1d4ed8"],["Celestial Silver",0x94a3b8,"#94a3b8"]];
+let ci=0;
+const paint=M(colors[0][1],{metalness:.82,roughness:.18});
+const chrome=M(0xd1d5db,{metalness:.95,roughness:.15}),trim=M(0x111318,{metalness:.4,roughness:.4});
+const glass=new THREE.MeshPhysicalMaterial({color:0x142836,metalness:.25,roughness:.1,transparent:true,opacity:.72});
+const headM=M(0xeaf7ff,{emissive:0xb9e4ff,emissiveIntensity:.2});
+const tailM=M(0xb90016,{emissive:0x69000a,emissiveIntensity:.3});
+const brakeM=M(0xff1e27,{emissive:0xff0000,emissiveIntensity:0});
+const revM=M(0xffffff,{emissive:0xffffff,emissiveIntensity:0});
+const bL=M(0xff9900,{emissive:0xff8800,emissiveIntensity:0}),bR=bL.clone();
+box(car,[2.02,.65,4.65],[0,.76,0],paint);
+box(car,[1.96,.16,1.35],[0,1.12,-1.52],paint);
+box(car,[1.94,.19,.85],[0,1.06,1.88],paint);
+box(car,[1.65,.14,1.95],[0,1.88,.12],paint);
+box(car,[1.72,.05,.16],[0,1.18,2.26],trim);
+box(car,[1.85,.14,.12],[0,.42,2.33],trim);
+for(const x of[-.72,-.58,.58,.72]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.2,12),chrome);p.rotation.x=Math.PI/2;p.position.set(x,.4,2.38);car.add(p)}
+for(const x of[-.79,.79]){box(car,[.12,.84,.13],[x,1.48,-.87],paint);box(car,[.12,.83,.13],[x,1.48,1.05],paint)}
+box(car,[1.48,.65,.045],[0,1.48,-.91],glass).rotation.x=.27;
+box(car,[1.47,.63,.045],[0,1.47,1.08],glass).rotation.x=-.27;
+for(const x of[-.81,.81]){box(car,[.035,.53,.76],[x,1.52,-.42],glass);box(car,[.035,.53,.78],[x,1.52,.55],glass)}
+for(const x of[-.84,.84])box(car,[.045,.62,.045],[x,1.52,.08],chrome);
+for(const x of[-1.015,1.015]){
+  for(const z of[-.48,.95])box(car,[.012,.55,.018],[x,.85,z],chrome);
+  for(const z of[-.48,.83])box(car,[.035,.045,.22],[x,1.08,z],chrome);
+  box(car,[.12,.12,2.9],[x*.94,.49,.05],paint);
+}
+box(car,[1.42,.32,.07],[0,.78,-2.34],trim);
+for(let i=0;i<5;i++)box(car,[1.32,.018,.02],[0,.68+i*.048,-2.38],trim);
+const em=new THREE.Mesh(new THREE.TorusGeometry(.08,.018,12,24),chrome);em.position.set(0,1.03,-2.34);car.add(em);
+const spots=[];
+for(const x of[-.72,.72]){
+  box(car,[.46,.16,.08],[x,1.04,-2.32],headM);
+  box(car,[.1,.16,.085],[x+(x<0?-.25:.25),1.04,-2.32],x<0?bL:bR);
+  const s=new THREE.SpotLight(0xdbeeff,6,75,Math.PI/4.2,.45,1);
+  s.position.set(x,1.02,-2.38);s.target.position.set(x,.15,-22);s.visible=false;
+  car.add(s,s.target);spots.push(s);
+}
+box(car,[1.98,.2,.18],[0,.48,-2.29],paint);box(car,[1.98,.21,.18],[0,.51,2.29],paint);
+for(const x of[-.73,.73]){
+  box(car,[.42,.17,.07],[x,1.03,2.33],tailM);
+  box(car,[.2,.1,.075],[x*.55,1.03,2.345],brakeM);
+  box(car,[.1,.06,.075],[x*.4,.9,2.345],revM);
+  box(car,[.12,.17,.075],[x+(x<0?-.24:.24),1.03,2.33],x<0?bL:bR);
+}
+// სალონი
+box(car,[1.5,.08,1.5],[0,.98,.2],trim);
+for(const x of[-.4,.4]){box(car,[.5,.2,.5],[x,1.1,.45],trim);box(car,[.5,.5,.12],[x,1.4,.75],trim)}
+box(car,[1.5,.2,.4],[0,1.15,-.55],trim);
+const wheel=new THREE.Mesh(new THREE.TorusGeometry(.17,.02,8,20),trim);wheel.position.set(-.4,1.3,-.28);wheel.rotation.x=1.1;car.add(wheel);
+// საბურავები
+const tireM=M(0x0b0c0e,{roughness:.9}),rimM=M(0xaab2bd,{metalness:.9,roughness:.2});
+const wheels=[];
+for(const [x,z,f] of[[-.95,-1.45,1],[.95,-1.45,1],[-.95,1.45,0],[.95,1.45,0]]){
+  const piv=new THREE.Group();piv.position.set(x,.35,z);
+  const sp=new THREE.Group();
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.24,24),tireM);t.rotation.z=Math.PI/2;t.castShadow=true;
+  const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.26,16),rimM);r.rotation.z=Math.PI/2;
+  sp.add(t,r);for(let i=0;i<5;i++){const k=box(sp,[.27,.06,.4],[0,0,0],rimM);k.rotation.x=i*Math.PI/5}
+  piv.add(sp);car.add(piv);wheels.push({piv,sp,f});
+}
+
+// ---------- STATE ----------
+const st={x:0,z:0,h:0,vx:0,vz:0,steer:0,odo:0,cam:0,night:false,lights:false,tl:false,tr:false,wr:0};
+const keys={};
+addEventListener('keydown',e=>{initAudio();if(keys[e.code])return;keys[e.code]=1;
+  if(e.code==='KeyC')st.cam=(st.cam+1)%3;
+  if(e.code==='KeyL')st.lights=!st.lights;
+  if(e.code==='KeyN')toggleNight();
+  if(e.code==='KeyQ'){st.tl=!st.tl;st.tr=false}
+  if(e.code==='KeyE'){st.tr=!st.tr;st.tl=false}
+  if(e.code==='KeyH')horn();
+  if(e.code==='KeyP')nextPaint();
+  if(e.code==='Space')e.preventDefault();
+});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('pointerdown',initAudio);
+function hold(id,code){const b=document.getElementById(id);
+  const on=e=>{e.preventDefault();keys[code]=1;b.classList.add('on')},off=()=>{keys[code]=0;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,off));}
+hold('tl','KeyA');hold('tr','KeyD');hold('tg','KeyW');hold('tb','KeyS');hold('th2','Space');
+document.getElementById('th').onclick=()=>horn();
+document.getElementById('tc').onclick=()=>st.cam=(st.cam+1)%3;
+document.getElementById('tn').onclick=()=>toggleNight();
+document.getElementById('iF').onclick=()=>st.lights=!st.lights;
+document.getElementById('iL').onclick=()=>{st.tl=!st.tl;st.tr=false};
+document.getElementById('iR').onclick=()=>{st.tr=!st.tr;st.tl=false};
+document.getElementById('paint').onclick=()=>nextPaint();
+function nextPaint(){ci=(ci+1)%colors.length;paint.color.setHex(colors[ci][1]);
+  document.getElementById('pn').textContent=colors[ci][0];document.getElementById('dot').style.background=colors[ci][2]}
+function toggleNight(){st.night=!st.night;if(st.night)st.lights=true}
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+
+const $=id=>document.getElementById(id);
+const tmp=new THREE.Vector3(),tgt=new THREE.Vector3(),cpos=new THREE.Vector3();
+let last=performance.now(),nt=0;
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  const up=keys.KeyW||keys.ArrowUp,dn=keys.KeyS||keys.ArrowDown,lf=keys.KeyA||keys.ArrowLeft,rt=keys.KeyD||keys.ArrowRight,hb=keys.Space;
+  const fx=-Math.sin(st.h),fz=-Math.cos(st.h),sx=Math.cos(st.h),sz=-Math.sin(st.h);
+  let vl=st.vx*fx+st.vz*fz,vs=st.vx*sx+st.vz*sz;
+  // გაზი / მუხრუჭი / უკუსვლა
+  let braking=false;
+  const maxF=62,maxR=-9;
+  if(up){vl+=(vl<0?18:Math.max(3,9*(1-vl/maxF)))*dt;if(vl<0)braking=true}
+  else if(dn){if(vl>.5){vl-=22*dt;braking=true}else vl=Math.max(maxR,vl-6*dt)}
+  else vl-=Math.sign(vl)*Math.min(Math.abs(vl),(1.2+vl*vl*.0015)*dt);
+  if(hb){braking=true;vl-=Math.sign(vl)*Math.min(Math.abs(vl),10*dt)}
+  // გვერდითი მოცურება (დრიფტი)
+  const grip=hb?.7:5.5;vs*=Math.exp(-grip*dt);
+  // მოხვევა
+  const tgtS=((lf?1:0)-(rt?1:0));st.steer+=(tgtS-st.steer)*Math.min(1,dt*6);
+  const sf=Math.min(1,Math.abs(vl)/5)*Math.sign(vl||1),sl=1/(1+Math.abs(vl)*.035);
+  st.h+=st.steer*sf*1.7*sl*dt*(hb?1.5:1);
+  const nfx=-Math.sin(st.h),nfz=-Math.cos(st.h),nsx=Math.cos(st.h),nsz=-Math.sin(st.h);
+  st.vx=nfx*vl+nsx*vs;st.vz=nfz*vl+nsz*vs;
+  // გზის გარეთ ბალახი ამუხრუჭებს
+  const off=Math.abs(st.x)>5.9;if(off){st.vx*=1-1.2*dt;st.vz*=1-1.2*dt}
+  st.x+=st.vx*dt;st.z+=st.vz*dt;
+  const spd=Math.hypot(st.vx,st.vz);st.odo+=spd*dt;st.wr+=vl*dt/.35;
+  // მანქანა
+  car.position.set(st.x,0,st.z);car.rotation.y=st.h;
+  car.rotation.z=-st.steer*Math.min(1,spd/30)*.03;car.rotation.x=(up?.012:dn?-.012:0)*Math.min(1,spd/10);
+  wheels.forEach(w=>{w.sp.rotation.x=-st.wr;if(w.f)w.piv.rotation.y=st.steer*.45});
+  // გარემოს გადაადგილება
+  env.position.z=Math.round(st.z/400)*400;grass.position.set(st.x,0,st.z);
+  // განათება
+  const nv=st.night?1:0;
+  amb.intensity+=((nv?.18:.78)-amb.intensity)*dt*3;sun.intensity+=((nv?.12:1.5)-sun.intensity)*dt*3;
+  scene.background.lerp(nv?NIGHT:DAY,dt*3);scene.fog.color.copy(scene.background);
+  sun.position.set(st.x+30,50,st.z+25);sun.target.position.set(st.x,0,st.z);
+  bulbM.emissiveIntensity=nv?2:0;
+  const idx=Math.round((st.z-env.position.z)/50);
+  nearLights.forEach((p,i)=>{p.intensity=nv?1.2:0;const zz=env.position.z+(idx+i)*50;p.position.set(((Math.abs(idx+i))%2===0?-7.4:7.4)+((Math.abs(idx+i))%2===0?1.4:-1.4),6,zz)});
+  spots.forEach(s=>s.visible=st.lights);
+  headM.emissiveIntensity=st.lights?1.6:.2;
+  brakeM.emissiveIntensity=braking?2.5:(st.lights?.5:0);
+  tailM.emissiveIntensity=st.lights?1.2:.3;
+  revM.emissiveIntensity=vl<-.3?1.5:0;
+  nt+=dt;const blink=Math.sin(nt*9)>0;
+  bL.emissiveIntensity=st.tl&&blink?2.5:0;bR.emissiveIntensity=st.tr&&blink?2.5:0;
+  // ხმა
+  const rpm=800+Math.min(5800,(Math.abs(vl)%14)*330+Math.abs(vl)*30+(up?900:0));
+  if(ac){o1.frequency.value=34+rpm/55;o2.frequency.value=68+rpm/28;ef.frequency.value=130+rpm/22;eg.gain.value=.05+(up?.04:0);
+    sg.gain.value=Math.min(.12,Math.abs(vs)*.025)*(spd>4?1:0)}
+  // კამერა
+  if(st.cam===0){
+    cpos.set(st.x-nfx*8.5,3.3,st.z-nfz*8.5);cam.position.lerp(cpos,Math.min(1,dt*5));
+    tgt.set(st.x+nfx*6,1.2,st.z+nfz*6);cam.lookAt(tgt);cam.fov=60+Math.min(15,spd*.25);
+  }else{
+    const o=st.cam===1?[-.4,1.3,.15]:[0,1.25,-1.1];
+    tmp.set(...o);car.localToWorld(tmp);cam.position.copy(tmp);
+    tgt.set(o[0],o[1]-.05,o[2]-10);car.localToWorld(tgt);cam.lookAt(tgt);cam.fov=70;
+  }
+  cam.updateProjectionMatrix();
+  // HUD
+  const kmh=Math.round(spd*3.6);
+  $('spd').textContent=kmh;
+  $('gear').textContent=spd<.3&&!up&&!dn?'P':vl<-.3?'R':'D'+(1+Math.min(7,Math.floor(kmh/28)));
+  $('rt').textContent=Math.round(rpm);$('rpm').style.width=Math.min(100,rpm/70)+'%';
+  $('odo').textContent=(st.odo/1000).toFixed(1)+' კმ';
+  $('iL').className='ind'+(st.tl&&blink?' g':'');$('iR').className='ind'+(st.tr&&blink?' g':'');
+  $('iF').className='ind'+(st.lights?' b':'');
+  R.render(scene,cam);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
